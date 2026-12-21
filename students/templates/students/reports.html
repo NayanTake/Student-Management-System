@@ -1,0 +1,267 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold">
+                <i class="bi bi-bar-chart-line text-primary"></i>
+                Reports & Analytics
+            </h2>
+            <p class="text-muted mb-0">
+                Analyze students, courses and enrollments.
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-people fs-2 text-primary"></i>
+                    <p class="text-muted mt-2 mb-1">Total Students</p>
+                    <h3 class="fw-bold">{{ total_students }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-book fs-2 text-success"></i>
+                    <p class="text-muted mt-2 mb-1">Total Courses</p>
+                    <h3 class="fw-bold">{{ total_courses }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-journal-check fs-2 text-info"></i>
+                    <p class="text-muted mt-2 mb-1">Filtered Enrollments</p>
+                    <h3 class="fw-bold">{{ total_enrollments }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <i class="bi bi-currency-rupee fs-2 text-warning"></i>
+                    <p class="text-muted mt-2 mb-1">Associated Course Fees</p>
+                    <h3 class="fw-bold">₹{{ total_fees|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Date Filter -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+            <h5 class="fw-bold mb-0">Filter Reports by Date</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">Start Date</label>
+                    <input type="date"
+                           name="start_date"
+                           class="form-control"
+                           value="{{ start_date }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">End Date</label>
+                    <input type="date"
+                           name="end_date"
+                           class="form-control"
+                           value="{{ end_date }}">
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel"></i> Apply Filter
+                    </button>
+
+                    <a href="{% url 'students:reports' %}"
+                       class="btn btn-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Enrollment Status -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white">
+            <h5 class="fw-bold mb-0">Enrollment Status Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center g-3">
+                <div class="col-md-4">
+                    <div class="p-3 bg-success bg-opacity-10 rounded">
+                        <h6 class="text-success">Active</h6>
+                        <h3 class="fw-bold">{{ active_enrollments }}</h3>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-primary bg-opacity-10 rounded">
+                        <h6 class="text-primary">Completed</h6>
+                        <h3 class="fw-bold">{{ completed_enrollments }}</h3>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-danger bg-opacity-10 rounded">
+                        <h6 class="text-danger">Cancelled</h6>
+                        <h3 class="fw-bold">{{ cancelled_enrollments }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Wise Report -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white">
+            <h5 class="fw-bold mb-0">Course-wise Enrollment Report</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Course ID</th>
+                            <th>Course Name</th>
+                            <th>Duration</th>
+                            <th>Fees</th>
+                            <th>Enrollments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in course_report %}
+                        <tr>
+                            <td>{{ course.id }}</td>
+                            <td class="fw-semibold">{{ course.course_name }}</td>
+                            <td>{{ course.duration }}</td>
+                            <td>₹{{ course.fees }}</td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ course.enrollment_count }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                No course records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enrollment Details -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white">
+            <h5 class="fw-bold mb-0">Enrollment Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Fees</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                        <tr>
+                            <td>{{ enrollment.id }}</td>
+                            <td>{{ enrollment.student.name }}</td>
+                            <td>{{ enrollment.course.course_name }}</td>
+                            <td>₹{{ enrollment.course.fees }}</td>
+                            <td>{{ enrollment.enrollment_date|date:"d M Y" }}</td>
+                            <td>
+                                {% if enrollment.status == 'Active' %}
+                                    <span class="badge bg-success">Active</span>
+                                {% elif enrollment.status == 'Completed' %}
+                                    <span class="badge bg-primary">Completed</span>
+                                {% elif enrollment.status == 'Cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ enrollment.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                No enrollment records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Buttons -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-download text-primary"></i>
+                Download Reports
+            </h5>
+
+            <p class="text-muted">
+                Export the enrollment records using your selected date range.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'students:export_reports_pdf' %}?start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}"
+                   class="btn btn-danger">
+                    <i class="bi bi-file-pdf"></i>
+                    Download PDF
+                </a>
+
+                <a href="{% url 'students:export_reports_excel' %}?start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}"
+                   class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel"></i>
+                    Download Excel
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

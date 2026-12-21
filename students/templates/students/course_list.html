@@ -1,0 +1,270 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Course Management | Student Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Course Management</h2>
+            <p class="text-muted mb-0">
+                View, search and manage all available courses.
+            </p>
+        </div>
+
+        <a href="{% url 'students:add_course' %}" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-circle me-1"></i> Add New Course
+        </a>
+    </div>
+
+    <!-- Course Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Courses</p>
+                            <h3 class="fw-bold mb-0">
+                                {{ total_courses }}
+                            </h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 text-primary rounded p-3">
+                            <i class="bi bi-book fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Records -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-journal-bookmark me-2"></i>
+                Course Records
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Search Form -->
+            <form method="GET" action="{% url 'students:course_list' %}" class="mb-4">
+                <div class="input-group">
+
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search course name or duration..."
+                        value="{{ query }}"
+                    >
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i> Search
+                    </button>
+
+                    <a href="{% url 'students:course_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                    </a>
+
+                </div>
+            </form>
+
+            <!-- Search Information -->
+            {% if query %}
+                <div class="alert alert-info py-2">
+                    Search results for: <strong>{{ query }}</strong>
+                </div>
+            {% endif %}
+
+            <!-- Course Table -->
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-primary">
+                        <tr>
+                            <th>ID</th>
+                            <th>Course Name</th>
+                            <th>Duration</th>
+                            <th>Fees</th>
+                            <th>Description</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for course in courses %}
+
+                            <tr>
+                                <td>{{ course.id }}</td>
+
+                                <td class="fw-semibold">
+                                    <i class="bi bi-book-half text-primary me-1"></i>
+                                    {{ course.course_name }}
+                                </td>
+
+                                <td>
+                                    {{ course.duration }}
+                                </td>
+
+                                <td class="fw-semibold text-success">
+                                    ₹{{ course.fees }}
+                                </td>
+
+                                <td>
+                                    {{ course.description|default:"-" }}
+                                </td>
+
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+
+                                        <a
+                                            href="{% url 'students:edit_course' course.id %}"
+                                            class="btn btn-sm btn-outline-primary"
+                                            title="Edit Course"
+                                        >
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+
+                                        <a
+                                            href="{% url 'students:delete_course' course.id %}"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Delete Course"
+                                        >
+                                            <i class="bi bi-trash"></i> Delete
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+
+                                    <i class="bi bi-journal-x display-4 text-muted"></i>
+
+                                    <h5 class="text-muted mt-3">
+                                        No Courses Found
+                                    </h5>
+
+                                    <p class="text-muted">
+                                        {% if query %}
+                                            No courses match your search. Try another keyword.
+                                        {% else %}
+                                            Start by adding your first course.
+                                        {% endif %}
+                                    </p>
+
+                                    {% if query %}
+                                        <a href="{% url 'students:course_list' %}"
+                                           class="btn btn-secondary">
+                                            Clear Search
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'students:add_course' %}"
+                                           class="btn btn-primary">
+                                            <i class="bi bi-plus-circle me-1"></i>
+                                            Add Course
+                                        </a>
+                                    {% endif %}
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap mt-4">
+
+                    <p class="text-muted mb-2">
+                        Showing page {{ page_obj.number }}
+                        of {{ page_obj.paginator.num_pages }}
+                    </p>
+
+                    <nav aria-label="Course pagination">
+                        <ul class="pagination mb-0">
+
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?page=1&search={{ query|urlencode }}">
+                                        First
+                                    </a>
+                                </li>
+
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?page={{ page_obj.previous_page_number }}&search={{ query|urlencode }}">
+                                        Previous
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">First</span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link">Previous</span>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    {{ page_obj.number }}
+                                </span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?page={{ page_obj.next_page_number }}&search={{ query|urlencode }}">
+                                        Next
+                                    </a>
+                                </li>
+
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?page={{ page_obj.paginator.num_pages }}&search={{ query|urlencode }}">
+                                        Last
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">Next</span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link">Last</span>
+                                </li>
+                            {% endif %}
+
+                        </ul>
+                    </nav>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

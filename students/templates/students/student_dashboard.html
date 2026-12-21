@@ -1,0 +1,64 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Student Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-3">
+        Welcome, {{ request.user.username }}!
+    </h2>
+
+    <p class="text-muted">
+        Your personal student dashboard
+    </p>
+
+    {% if student %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="mb-3">My Profile</h4>
+
+            <p><strong>Name:</strong> {{ student.name }}</p>
+            <p><strong>Email:</strong> {{ student.email }}</p>
+            <p><strong>Phone:</strong> {{ student.phone }}</p>
+            <p><strong>Age:</strong> {{ student.age }}</p>
+            <p><strong>Gender:</strong> {{ student.gender }}</p>
+            <p><strong>Address:</strong> {{ student.address }}</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4 class="mb-3">My Enrollments</h4>
+
+            {% for enrollment in enrollments %}
+                <div class="border rounded p-3 mb-2">
+                    <h5>{{ enrollment.course.course_name }}</h5>
+                    <p>Duration: {{ enrollment.course.duration }}</p>
+                    <p>Status: {{ enrollment.status }}</p>
+                    <p>Date: {{ enrollment.enrollment_date }}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted">
+                    You have no course enrollments yet.
+                </p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-warning">
+        Your student profile is not linked yet.
+        Please contact the administrator.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

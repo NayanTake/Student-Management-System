@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="card shadow-sm p-5">
+        <h1 class="text-danger">403</h1>
+        <h3>Access Denied</h3>
+        <p>You do not have permission to access this page.</p>
+        <a href="{% url 'students:home' %}"
+           class="btn btn-primary">
+            Return Home
+        </a>
+    </div>
+</div>
+{% endblock %}

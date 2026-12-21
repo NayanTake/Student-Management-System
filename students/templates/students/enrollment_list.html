@@ -1,0 +1,426 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Enrollment Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-journal-check text-primary"></i>
+                Enrollment Management
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage student course enrollments.
+            </p>
+        </div>
+
+        <a href="{% url 'students:add_enrollment' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            New Enrollment
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS CARD -->
+    <div class="row mb-4">
+
+        <div class="col-md-4 col-sm-6">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="bg-primary bg-opacity-10 rounded p-3 me-3">
+                        <i class="bi bi-people-fill fs-3 text-primary"></i>
+                    </div>
+
+                    <div>
+                        <h6 class="text-muted mb-1">
+                            Total Enrollments
+                        </h6>
+
+                        <h3 class="fw-bold mb-0">
+                            {{ total_enrollments }}
+                        </h3>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        Search Enrollment
+                    </label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search student, email or course..."
+                        value="{{ query }}"
+                    >
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <label class="form-label fw-semibold">
+                        Filter by Status
+                    </label>
+
+                    <select name="status" class="form-select">
+
+                        <option value="">All Statuses</option>
+
+                        {% for value, label in status_choices %}
+
+                            <option value="{{ value }}"
+                                {% if selected_status == value %}selected{% endif %}>
+
+                                {{ label }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-md-3 d-flex align-items-end gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a href="{% url 'students:enrollment_list' %}"
+                       class="btn btn-secondary">
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ENROLLMENT TABLE -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-table text-primary"></i>
+                Enrollment Records
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-primary">
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Course</th>
+                            <th>Enrollment Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for enrollment in page_obj %}
+
+                        <tr>
+
+                            <td>
+                                {{ enrollment.id }}
+                            </td>
+
+
+                            <td class="fw-semibold">
+                                {{ enrollment.student.name }}
+                            </td>
+
+
+                            <td>
+                                {{ enrollment.student.email }}
+                            </td>
+
+
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    {{ enrollment.course.course_name }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                {{ enrollment.enrollment_date|date:"d M Y" }}
+                            </td>
+
+
+                            <td>
+
+                                {% if enrollment.status == 'Active' %}
+
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+
+                                {% elif enrollment.status == 'Completed' %}
+
+                                    <span class="badge bg-primary">
+                                        Completed
+                                    </span>
+
+                                {% elif enrollment.status == 'Cancelled' %}
+
+                                    <span class="badge bg-danger">
+                                        Cancelled
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ enrollment.status }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="d-flex gap-2">
+
+                                    <!-- EDIT -->
+                                    <a
+                                        href="{% url 'students:edit_enrollment' enrollment.id %}"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="Edit Enrollment"
+                                    >
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+
+                                    <!-- DELETE -->
+                                    <a
+                                        href="{% url 'students:delete_enrollment' enrollment.id %}"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Delete Enrollment"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="7" class="text-center py-5">
+
+                                <i class="bi bi-journal-x fs-1 text-muted"></i>
+
+                                <h5 class="mt-3">
+                                    No Enrollments Found
+                                </h5>
+
+                                <p class="text-muted">
+                                    No enrollment records match your search.
+                                </p>
+
+                                <a href="{% url 'students:add_enrollment' %}"
+                                   class="btn btn-primary">
+
+                                    <i class="bi bi-plus-circle"></i>
+                                    Add First Enrollment
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- PAGINATION -->
+            {% if page_obj.paginator.num_pages > 1 %}
+
+            <nav class="mt-4">
+
+                <ul class="pagination justify-content-center flex-wrap">
+
+                    <!-- FIRST -->
+                    {% if page_obj.has_previous %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?search={{ query|urlencode }}&status={{ selected_status|urlencode }}&page=1">
+
+                                First
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">First</span>
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- PREVIOUS -->
+                    {% if page_obj.has_previous %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?search={{ query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.previous_page_number }}">
+
+                                Previous
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- CURRENT PAGE -->
+                    <li class="page-item active">
+
+                        <span class="page-link">
+
+                            Page {{ page_obj.number }}
+                            of {{ page_obj.paginator.num_pages }}
+
+                        </span>
+
+                    </li>
+
+
+                    <!-- NEXT -->
+                    {% if page_obj.has_next %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?search={{ query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.next_page_number }}">
+
+                                Next
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- LAST -->
+                    {% if page_obj.has_next %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?search={{ query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+
+                                Last
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Last</span>
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

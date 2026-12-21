@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block title %}All Students | Student Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Student Management</h2>
+            <p class="text-muted mb-0">
+                View and manage all registered students.
+            </p>
+        </div>
+
+        <a href="{% url 'students:add_student' %}"
+           class="btn btn-primary mt-2">
+            + Add New Student
+        </a>
+    </div>
+
+    <!-- Student Count -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Students</p>
+                    <h3 class="fw-bold">{{ page_obj.paginator.count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Table Card -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Student Records</h5>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Search Form -->
+            <form method="GET" class="mb-4">
+
+                <div class="input-group">
+
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search by name, email or phone..."
+                        value="{{ query|default:'' }}"
+                    >
+
+                    <button type="submit" class="btn btn-primary">
+                        Search
+                    </button>
+
+                    <a href="{% url 'students:student_list' %}"
+                       class="btn btn-secondary">
+                        Reset
+                    </a>
+
+                </div>
+
+            </form>
+
+            <!-- Student Table -->
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-primary">
+                        <tr>
+                            <th>ID</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Address</th>
+                            <th style="min-width: 160px;">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in page_obj %}
+
+                        <tr>
+
+                            <td>{{ student.id }}</td>
+
+                            <td class="fw-semibold">
+                                {{ student.name }}
+                            </td>
+
+                            <td>{{ student.email }}</td>
+
+                            <td>{{ student.phone }}</td>
+
+                            <td>{{ student.age }}</td>
+
+                            <td>{{ student.gender }}</td>
+
+                            <td>{{ student.address }}</td>
+
+                            <!-- Action Buttons -->
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'students:edit_student' student.id %}"
+                                       class="btn btn-primary btn-sm">
+                                        Edit
+                                    </a>
+
+                                    <a href="{% url 'students:delete_student' student.id %}"
+                                       class="btn btn-danger btn-sm">
+                                        Delete
+                                    </a>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+
+                                <h5 class="text-muted">
+                                    No Students Found
+                                </h5>
+
+                                <p class="text-muted">
+                                    No matching student records are available.
+                                </p>
+
+                                <a href="{% url 'students:add_student' %}"
+                                   class="btn btn-primary">
+                                    Add Student
+                                </a>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.paginator.num_pages > 1 %}
+
+            <nav class="mt-4" aria-label="Student pagination">
+
+                <ul class="pagination justify-content-center flex-wrap">
+
+                    <!-- First Page -->
+                    {% if page_obj.has_previous %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ query|urlencode }}&page=1">
+                            First
+                        </a>
+                    </li>
+
+                    <!-- Previous Page -->
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    </li>
+
+                    {% else %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link">First</span>
+                    </li>
+
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+
+                    {% endif %}
+
+                    <!-- Current Page -->
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ page_obj.number }}
+                            of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    <!-- Next Page -->
+                    {% if page_obj.has_next %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ query|urlencode }}&page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    </li>
+
+                    <!-- Last Page -->
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ query|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                            Last
+                        </a>
+                    </li>
+
+                    {% else %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+
+                    <li class="page-item disabled">
+                        <span class="page-link">Last</span>
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+            {% endif %}
+
+            <!-- Record Information -->
+            <p class="text-muted text-center small mt-3 mb-0">
+                Showing {{ page_obj.start_index }} -
+                {{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }} students
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

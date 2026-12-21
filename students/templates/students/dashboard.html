@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Student Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome to Student Management System.
+            </p>
+        </div>
+
+        <a href="{% url 'students:add_student' %}"
+           class="btn btn-primary mt-2">
+            + Add New Student
+        </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+
+        <!-- Total Students -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Total Students</p>
+                            <h2 class="fw-bold">{{ total_students }}</h2>
+                            <small class="text-success">
+                                Registered students
+                            </small>
+                        </div>
+                        <div class="fs-1 text-primary">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Courses -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Total Courses</p>
+                            <h2 class="fw-bold">{{ total_courses }}</h2>
+                            <small class="text-success">
+                                Available courses
+                            </small>
+                        </div>
+                        <div class="fs-1 text-success">
+                            <i class="bi bi-book-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Enrollments -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Enrollments</p>
+                            <h2 class="fw-bold">{{ total_enrollments }}</h2>
+                            <small class="text-success">
+                                Total enrollments
+                            </small>
+                        </div>
+                        <div class="fs-1 text-warning">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Students -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">New Students</p>
+                            <h2 class="fw-bold">{{ new_students }}</h2>
+                            <small class="text-success">
+                                This month
+                            </small>
+                        </div>
+                        <div class="fs-1 text-danger">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Registration Chart -->
+    <div class="row mb-4">
+
+        <div class="col-lg-12">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        Student Registration Overview
+                    </h5>
+                    <small class="text-muted">
+                        Monthly registrations for {{ chart_labels|length }} months
+                    </small>
+                </div>
+
+                <div class="card-body">
+                    <div style="height: 320px;">
+                        <canvas id="studentChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Students -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+            <h5 class="fw-bold mb-0">
+                Recent Students
+            </h5>
+
+            <a href="{% url 'students:student_list' %}"
+               class="btn btn-outline-primary btn-sm">
+                View All
+            </a>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-primary">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Age</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in recent_students %}
+
+                        <tr>
+                            <td>{{ student.id }}</td>
+                            <td class="fw-semibold">
+                                {{ student.name }}
+                            </td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.phone }}</td>
+                            <td>{{ student.age }}</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                No students registered yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">Quick Actions</h5>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <a href="{% url 'students:add_student' %}"
+                   class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i>
+                    Add Student
+                </a>
+
+                <a href="{% url 'students:student_list' %}"
+                   class="btn btn-success">
+                    <i class="bi bi-people"></i>
+                    Manage Students
+                </a>
+
+                <a href="/admin/"
+                   class="btn btn-dark">
+                    <i class="bi bi-gear"></i>
+                    Admin Panel
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Dashboard Chart -->
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_data|json_script:"chart-data" }}
+
+<script>
+
+    const labels = JSON.parse(
+        document.getElementById('chart-labels').textContent
+    );
+
+    const data = JSON.parse(
+        document.getElementById('chart-data').textContent
+    );
+
+    const ctx = document.getElementById('studentChart');
+
+    new Chart(ctx, {
+
+        type: 'bar',
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: 'Registered Students',
+
+                data: data,
+
+                backgroundColor: 'rgba(54, 162, 235, 0.65)',
+
+                borderColor: 'rgb(54, 162, 235)',
+
+                borderWidth: 1,
+
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    },
+                    title: {
+                        display: true,
+                        text: 'Number of Students'
+                    }
+                },
+
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Months'
+                    }
+                }
+
+            },
+
+            plugins: {
+                legend: {
+                    display: true
+                }
+            }
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}
